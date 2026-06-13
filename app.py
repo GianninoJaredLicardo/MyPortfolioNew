@@ -83,14 +83,19 @@ def init_db():
 def log_visit():
     if request.path.startswith('/static') or request.path.startswith('/admin'):
         return
-    ip = request.headers.get('X-Forwarded-For', request.remote_addr or '')
-    ip = ip.split(',')[0].strip()
-    with get_db() as db:
+    try:
+        ip = request.headers.get('X-Forwarded-For', request.remote_addr or '')
+        ip = ip.split(',')[0].strip()
+        db = get_db()
         db.execute(
             'INSERT INTO visits (timestamp, ip, path, referrer, user_agent) VALUES (?,?,?,?,?)',
             (datetime.utcnow().isoformat(), ip, request.path,
              request.referrer or '', request.user_agent.string)
         )
+        db.commit()
+        db.close()
+    except Exception:
+        pass
 
 # ── Admin auth ────────────────────────────────────────────────────────────────
 def admin_required(f):
@@ -155,6 +160,10 @@ def index():
     return render_template('index.html', p=PORTFOLIO)
 
 
-if __name__ == '__main__':
+try:
     init_db()
+except Exception:
+    pass
+
+if __name__ == '__main__':
     app.run(debug=True, port=5000)
