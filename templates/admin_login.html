@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Login</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{background:#0a0c10;color:#e8edf5;font-family:'IBM Plex Sans',sans-serif;
+         display:flex;align-items:center;justify-content:center;min-height:100vh;}
+    .card{background:#161b24;border:1px solid #1e2530;padding:2.5rem 2rem;width:100%;max-width:360px;}
+    h1{font-family:'IBM Plex Mono',monospace;font-size:0.85rem;color:#3b82f6;
+       letter-spacing:0.1em;text-transform:uppercase;margin-bottom:2rem;}
+    label{display:block;font-size:0.78rem;color:#6b7a93;letter-spacing:0.06em;
+          text-transform:uppercase;margin-bottom:0.4rem;}
+    input{width:100%;background:#0f1218;border:1px solid #1e2530;color:#e8edf5;
+          font-family:'IBM Plex Mono',monospace;font-size:0.9rem;
+          padding:0.65rem 0.9rem;outline:none;margin-bottom:1.25rem;}
+    input:focus{border-color:#2563eb;}
+    button{width:100%;background:#2563eb;color:#fff;border:none;
+           font-family:'IBM Plex Sans',sans-serif;font-size:0.85rem;font-weight:500;
+           letter-spacing:0.05em;text-transform:uppercase;padding:0.75rem;cursor:pointer;}
+    button:hover{background:#3b82f6;}
+    .error{color:#f87171;font-size:0.8rem;margin-bottom:1rem;font-family:'IBM Plex Mono',monospace;}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>// Admin Access</h1>
+    {% if error %}<p class="error">{{ error }}</p>{% endif %}
+    <form method="post">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autofocus/>
+      <button type="submit">Enter</button>
+    </form>
+  </div>
+</body>
+</html>

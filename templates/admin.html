@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Analytics Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --bg:#0a0c10;--bg-alt:#0f1218;--surface:#161b24;--border:#1e2530;
+      --accent:#2563eb;--accent-lt:#3b82f6;--text:#e8edf5;--muted:#6b7a93;
+    }
+    body{background:var(--bg);color:var(--text);font-family:'IBM Plex Sans',sans-serif;
+         font-size:15px;line-height:1.6;min-height:100vh;}
+
+    /* nav */
+    .topbar{display:flex;align-items:center;justify-content:space-between;
+            padding:1rem 2rem;background:var(--bg-alt);border-bottom:1px solid var(--border);}
+    .topbar-title{font-family:'IBM Plex Mono',monospace;font-size:0.82rem;
+                  color:var(--accent-lt);letter-spacing:0.1em;text-transform:uppercase;}
+    .topbar a{font-family:'IBM Plex Mono',monospace;font-size:0.75rem;color:var(--muted);
+              text-decoration:none;letter-spacing:0.06em;}
+    .topbar a:hover{color:var(--text);}
+
+    .wrap{max-width:1100px;margin:0 auto;padding:2rem 1.5rem;}
+
+    /* stat cards */
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:2rem;}
+    .stat{background:var(--surface);border:1px solid var(--border);padding:1.5rem;}
+    .stat-num{font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;
+              color:var(--accent-lt);line-height:1;}
+    .stat-label{font-family:'IBM Plex Mono',monospace;font-size:0.68rem;
+                color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-top:0.3rem;}
+
+    /* section title */
+    .section-title{font-family:'IBM Plex Mono',monospace;font-size:0.75rem;
+                   color:var(--accent-lt);text-transform:uppercase;letter-spacing:0.1em;
+                   margin-bottom:0.75rem;padding-bottom:0.6rem;border-bottom:1px solid var(--border);}
+
+    /* chart */
+    .chart-wrap{background:var(--surface);border:1px solid var(--border);
+                padding:1.5rem;margin-bottom:2rem;}
+    .bars{display:flex;align-items:flex-end;gap:6px;height:120px;}
+    .bar-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;}
+    .bar{width:100%;background:var(--accent);border-radius:2px 2px 0 0;min-height:2px;transition:opacity 0.2s;}
+    .bar:hover{opacity:0.8;}
+    .bar-label{font-family:'IBM Plex Mono',monospace;font-size:0.6rem;color:var(--muted);
+               white-space:nowrap;transform:rotate(-40deg);transform-origin:top center;
+               margin-top:4px;}
+    .bar-val{font-family:'IBM Plex Mono',monospace;font-size:0.65rem;color:var(--accent-lt);}
+
+    /* two columns */
+    .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem;}
+
+    /* table */
+    .table-wrap{background:var(--surface);border:1px solid var(--border);overflow:auto;}
+    table{width:100%;border-collapse:collapse;font-size:0.8rem;}
+    th{font-family:'IBM Plex Mono',monospace;font-size:0.65rem;color:var(--muted);
+       text-transform:uppercase;letter-spacing:0.08em;padding:0.65rem 1rem;
+       text-align:left;border-bottom:1px solid var(--border);white-space:nowrap;}
+    td{padding:0.55rem 1rem;border-bottom:1px solid var(--border);color:var(--muted);
+       white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;}
+    td:first-child{color:var(--text);}
+    tr:last-child td{border-bottom:none;}
+    tr:hover td{background:rgba(37,99,235,0.04);}
+
+    /* refs */
+    .ref-item{display:flex;justify-content:space-between;align-items:center;
+              padding:0.6rem 0;border-bottom:1px solid var(--border);font-size:0.8rem;}
+    .ref-item:last-child{border-bottom:none;}
+    .ref-url{color:var(--muted);overflow:hidden;text-overflow:ellipsis;
+             white-space:nowrap;max-width:80%;}
+    .ref-cnt{font-family:'IBM Plex Mono',monospace;font-size:0.72rem;
+             color:var(--accent-lt);flex-shrink:0;margin-left:0.5rem;}
+
+    @media(max-width:640px){
+      .stats{grid-template-columns:1fr 1fr;}
+      .two-col{grid-template-columns:1fr;}
+      .topbar{padding:0.75rem 1rem;}
+      .wrap{padding:1rem;}
+    }
+    @media(max-width:400px){
+      .stats{grid-template-columns:1fr;}
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <span class="topbar-title">// Analytics Dashboard</span>
+    <div style="display:flex;gap:1.5rem;align-items:center;">
+      <a href="/">← Portfolio</a>
+      <a href="/admin/logout">Logout</a>
+    </div>
+  </div>
+
+  <div class="wrap">
+
+    <!-- Stat cards -->
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-num">{{ total }}</div>
+        <div class="stat-label">Total Visits</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">{{ unique }}</div>
+        <div class="stat-label">Unique Visitors</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">{{ today }}</div>
+        <div class="stat-label">Visits Today</div>
+      </div>
+    </div>
+
+    <!-- Bar chart (last 14 days) -->
+    {% if daily %}
+    <div class="chart-wrap">
+      <div class="section-title">Visits — Last 14 Days</div>
+      {% set max_cnt = daily | map(attribute='cnt') | max %}
+      <div class="bars">
+        {% for row in daily | reverse %}
+        <div class="bar-col">
+          <span class="bar-val">{{ row.cnt }}</span>
+          <div class="bar" style="height:{{ ((row.cnt / max_cnt) * 100) | int }}%"
+               title="{{ row.day }}: {{ row.cnt }} visits"></div>
+          <span class="bar-label">{{ row.day[5:] }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Top referrers + table side by side on wide screens -->
+    <div class="two-col">
+
+      <!-- Top referrers -->
+      <div>
+        <div class="section-title">Top Referrers</div>
+        <div class="table-wrap" style="padding:0.25rem 1rem;">
+          {% if top_refs %}
+            {% for r in top_refs %}
+            <div class="ref-item">
+              <span class="ref-url" title="{{ r.referrer }}">{{ r.referrer }}</span>
+              <span class="ref-cnt">{{ r.cnt }}</span>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p style="padding:1rem 0;font-size:0.8rem;color:var(--muted);">No referrer data yet.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Placeholder for future widgets -->
+      <div>
+        <div class="section-title">Quick Info</div>
+        <div class="table-wrap" style="padding:1rem;">
+          <div class="ref-item">
+            <span class="ref-url">Database</span>
+            <span class="ref-cnt">analytics.db</span>
+          </div>
+          <div class="ref-item">
+            <span class="ref-url">Rows stored</span>
+            <span class="ref-cnt">{{ total }}</span>
+          </div>
+          <div class="ref-item">
+            <span class="ref-url">Unique IPs</span>
+            <span class="ref-cnt">{{ unique }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent visits log -->
+    <div class="section-title">Recent Visits (last 100)</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Time (UTC)</th>
+            <th>IP</th>
+            <th>Path</th>
+            <th>Referrer</th>
+            <th>User Agent</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in recent %}
+          <tr>
+            <td>{{ v.id }}</td>
+            <td>{{ v.timestamp[:19].replace('T',' ') }}</td>
+            <td>{{ v.ip }}</td>
+            <td>{{ v.path }}</td>
+            <td title="{{ v.referrer }}">{{ v.referrer[:40] if v.referrer else '—' }}</td>
+            <td title="{{ v.user_agent }}">{{ v.user_agent[:50] if v.user_agent else '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--muted);">No visits yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</body>
+</html>
